@@ -8294,6 +8294,7 @@
 <li>Use the Galasa framework to understand which test instance you are testing against.</li>
 <li>Do not hard code any locations, ports or names in your tests - these might change.</li>
 <li>Do not assume a specific number of test environments - this might scale dynamically.</li>
+<li>If a test cannot safely run alongside another run of itself on the Galasa Service, mark the test class with <code>@DoNotRunInParallel</code> so that only one run of it is active at a time. See <a href="../writing-test-classes/#preventing-a-test-class-from-running-in-parallel">Preventing a test class from running in parallel</a>.</li>
 </ul>
 <h2 id="do-not-hard-code-resource-names">Do not hard code resource names<a class="headerlink" href="#do-not-hard-code-resource-names" title="Permanent link">&para;</a></h2>
 <ul>

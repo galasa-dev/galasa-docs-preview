@@ -1769,6 +1769,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#preventing-a-test-class-from-running-in-parallel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Preventing a test class from running in parallel
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -8124,6 +8135,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#preventing-a-test-class-from-running-in-parallel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Preventing a test class from running in parallel
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -8311,25 +8333,47 @@ the Galasa test runner requests any active Managers to populate their <em>test f
 <p>The Core Manager provides a method to obtain credentials via an ID - but the test may not know the ID before it runs, so it would be difficult to do this via an annotated field.</p>
 </dd>
 </dl>
+<h3 id="preventing-a-test-class-from-running-in-parallel">Preventing a test class from running in parallel<a class="headerlink" href="#preventing-a-test-class-from-running-in-parallel" title="Permanent link">&para;</a></h3>
+<p>By default, the Galasa Service can run many runs of the same test class at the same time. If a test cannot safely run alongside another run of itself, for example because it depends on a resource that cannot be shared, add the <code>@DoNotRunInParallel</code> annotation (<code>dev.galasa.DoNotRunInParallel</code>) to the test class:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">dev.galasa.DoNotRunInParallel</span><span class="p">;</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">dev.galasa.Test</span><span class="p">;</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nd">@Test</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nd">@DoNotRunInParallel</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">MyTest</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">    </span><span class="nd">@Test</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">myTestMethod</span><span class="p">()</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">        </span><span class="c1">// ...</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="p">}</span>
+</code></pre></div>
+<p>The annotation can only be used on a class. The Galasa Service then never runs more than one run of that class at a time:</p>
+<ul>
+<li>While a run of the class is active, other runs of the same class stay <code>queued</code>. One of them is allocated when the active run finishes, is cancelled, or goes to <code>waiting</code>.</li>
+<li>Runs of other test classes are not affected, including other classes that have the annotation. Each annotated class is limited separately.</li>
+<li>The requirement comes only from the annotation. When the test catalog is built from your test project, <code>isSerial: true</code> is written into the entry for the class in <code>testcatalog.json</code>, and the Galasa Service reads it when runs are submitted. Nothing is passed when the runs are submitted, so a tag or an override cannot make a test serial or stop it being serial. After adding the annotation, rebuild and publish your test project so that the test catalog that your test stream points to is updated.</li>
+</ul>
+<p>Because the runs of the class are queued one after another, use the annotation only where it is needed. A test class that is expected to run many times in parallel, as described in <a href="../key-principles/">Key principles for writing tests</a>, will take longer to complete in total if it has the annotation.</p>
 <h2 id="example-tests">Example tests<a class="headerlink" href="#example-tests" title="Permanent link">&para;</a></h2>
 <p>Review the SimBank sample tests to see how these principles are applied in practice. With one or two exceptions, these sample tests will be kept up to date with the latest specifications.</p>
 <h2 id="pitfalls-and-tips-when-writing-test-code">Pitfalls and tips when writing test code<a class="headerlink" href="#pitfalls-and-tips-when-writing-test-code" title="Permanent link">&para;</a></h2>
 <h3 id="do-not-use-systemout-or-systemerr">Do not use <code>System.out</code> or <code>System.err</code><a class="headerlink" href="#do-not-use-systemout-or-systemerr" title="Permanent link">&para;</a></h3>
 <p>Although using <code>System.out.println</code> may be satisfactory when running tests locally, these messages will be lost if running in automation. Use a logger instead. The Core Manager provides an annotated field to make this straightforward:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nd">@Logger</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kd">public</span><span class="w"> </span><span class="n">Log</span><span class="w"> </span><span class="n">Logger</span><span class="p">;</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nd">@Logger</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kd">public</span><span class="w"> </span><span class="n">Log</span><span class="w"> </span><span class="n">Logger</span><span class="p">;</span>
 </code></pre></div>
 <p>and then:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">logger</span><span class="p">.</span><span class="na">info</span><span class="p">(</span><span class="s">&quot;This is a message&quot;</span><span class="p">);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">logger</span><span class="p">.</span><span class="na">info</span><span class="p">(</span><span class="s">&quot;This is a message&quot;</span><span class="p">);</span>
 </code></pre></div>
 <p>Any message written using this method is saved in the run log.</p>
 <h3 id="keep-all-test-resources-within-the-test-project">Keep all test resources within the test project<a class="headerlink" href="#keep-all-test-resources-within-the-test-project" title="Permanent link">&para;</a></h3>
 <p>When diagnosing or maintaining a test project, it is helpful if all the resources it consumes are within the same project - examples include JCL, or Db2 DDL. While it is possible to keep resources with the target environment, it makes portability an issue. If your test runs against, say, a remote server MVS1, and MVS1 contains some resources such as JCL, it is fine if you remain on MVS1 only. If you later decide to run the test on MVS2, you will need to copy all the resources across before you can run your test. A better solution is to keep the resources within the current test project and deploy them as part of the test run.</p>
 <p>You can access resources in a test project using the Artifact Manager:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nd">@BundleResources</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kd">public</span><span class="w"> </span><span class="n">IBundleResources</span><span class="w"> </span><span class="n">bundleResources</span><span class="p">;</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">InputStream</span><span class="w"> </span><span class="n">resource</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">bundleResources</span><span class="p">.</span><span class="na">retrieveFile</span><span class="p">(</span><span class="s">&quot;job.jcl&quot;</span><span class="p">);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nd">@BundleResources</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="kd">public</span><span class="w"> </span><span class="n">IBundleResources</span><span class="w"> </span><span class="n">bundleResources</span><span class="p">;</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">InputStream</span><span class="w"> </span><span class="n">resource</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">bundleResources</span><span class="p">.</span><span class="na">retrieveFile</span><span class="p">(</span><span class="s">&quot;job.jcl&quot;</span><span class="p">);</span>
 </code></pre></div>
 <h3 id="discovering-manager-resources">Discovering Manager resources<a class="headerlink" href="#discovering-manager-resources" title="Permanent link">&para;</a></h3>
 <p>The best way to learn what fields, annotations and methods that a Manager provides is to use the Manager reference pages on this site. Auto-completion and Javadoc are also great resources when you know what you are looking for. The Manager reference pages contain code snippets and describe what fields and annotations apply to each Manager. The source code for the Managers can be found in the Github Managers repository - where you can also usually find an Installation Verification Test (VT) project for each Manager.</p>

@@ -7954,6 +7954,25 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#changes-affecting-the-galasa-service" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changes affecting the Galasa Service
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -8106,6 +8125,13 @@
 <h1 id="200-release-highlights">2.0.0 - Release Highlights<a class="headerlink" href="#200-release-highlights" title="Permanent link">&para;</a></h1>
 <ul>
 <li>Deprecated method dev.galasa.selenium.IFirefoxOptions.getBinaryOrNull() has been removed. </li>
+</ul>
+<h2 id="changes-affecting-the-galasa-service">Changes affecting the Galasa Service<a class="headerlink" href="#changes-affecting-the-galasa-service" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong><code>@DoNotRunInParallel</code></strong>: A test class can now be marked with the <code>@DoNotRunInParallel</code> annotation (<code>dev.galasa.DoNotRunInParallel</code>) so that the Galasa Service never runs more than one run of that class at a time. Use it for tests that cannot safely run alongside another run of themselves, for example because they depend on a resource that cannot be shared. See <a href="../../../../../docs/writing-own-tests/writing-test-classes/#preventing-a-test-class-from-running-in-parallel">Writing test classes</a> for an example.</li>
+<li>The requirement comes only from the annotation, through the test catalog of the test stream. The catalog entry for an annotated class contains <code>isSerial: true</code>, and the service reads it when runs are submitted. Nothing is passed when the runs are submitted, so a tag or an override cannot make a test serial or stop it being serial. After adding the annotation, the test catalog for the stream must be rebuilt from the test bundle.</li>
+<li>While a run of the class is active, other runs of the same class stay <code>queued</code>. One of them is allocated when the active run finishes, is cancelled, or goes to <code>waiting</code>. A run in the <code>waiting</code> state does not hold the class, and it takes it again when it is requeued. Runs of other test classes, including other classes with the annotation, are not affected.</li>
+<li>A class is held by a run until that run releases it. If a run finished without releasing it, the next run of the class takes it over, and this is logged at <code>INFO</code> level by the engine controller. A run which is <code>queued</code>, <code>waiting</code> or <code>allocated</code> is not treated as finished.</li>
 </ul>
 
 
