@@ -4578,10 +4578,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#create-the-selenium-manager" class="md-nav__link">
+  <a href="#request-a-web-driver" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Create the Selenium Manager
+        Request a Web Driver
       
     </span>
   </a>
@@ -8270,10 +8270,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#create-the-selenium-manager" class="md-nav__link">
+  <a href="#request-a-web-driver" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Create the Selenium Manager
+        Request a Web Driver
       
     </span>
   </a>
@@ -8542,14 +8542,14 @@
 <p>The Selenium Manager only supports GECKO, CHROME, EDGE and IE WebDrivers.</p>
 <h2 id="code-snippets">Code snippets<a class="headerlink" href="#code-snippets" title="Permanent link">&para;</a></h2>
 <p>Use the following code snippets to help you get started with the Selenium Manager.</p>
-<h3 id="create-the-selenium-manager">Create the Selenium Manager<a class="headerlink" href="#create-the-selenium-manager" title="Permanent link">&para;</a></h3>
-<p>The following snippet shows the minimum code that is required to request the Selenium Manager in a test:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nd">@SeleniumManager</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kd">public</span><span class="w"> </span><span class="n">ISeleniumManager</span><span class="w"> </span><span class="n">seleniumManager</span><span class="p">;</span>
+<h3 id="request-a-web-driver">Request a Web Driver<a class="headerlink" href="#request-a-web-driver" title="Permanent link">&para;</a></h3>
+<p>The following snippet shows the minimum code that is required to request a Web Driver from the Selenium Manager in a test:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nd">@WebDriver</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kd">public</span><span class="w"> </span><span class="n">IWebDriver</span><span class="w"> </span><span class="n">webDriver</span><span class="p">;</span>
 </code></pre></div>
-<p>The code creates an interface to the Selenium Manager which will allow the tester to provision web pages to test against.</p>
+<p>The code requests a Web Driver from the Selenium Manager, which the tester can use to open web pages to test against.</p>
 <h3 id="open-a-web-page">Open a Web Page<a class="headerlink" href="#open-a-web-page" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">IWebPage</span><span class="w"> </span><span class="n">page</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">seleniumManager</span><span class="p">.</span><span class="na">allocateWebPage</span><span class="p">(</span><span class="s">&quot;https://galasa.dev/&quot;</span><span class="p">);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">IWebPage</span><span class="w"> </span><span class="n">page</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">webDriver</span><span class="p">.</span><span class="na">allocateWebPage</span><span class="p">(</span><span class="s">&quot;https://galasa.dev/&quot;</span><span class="p">);</span>
 </code></pre></div>
 <p>The code opens a Web Page with a Selenium WebDriver controlling the browser. This object provides an interface for the tester to perform actions on the page to navigate around, check the page content and switch between windows.</p>
 <p>At the end of the test, the Selenium Manager automatically closes the WebDriver which removes the WebPage.</p>
